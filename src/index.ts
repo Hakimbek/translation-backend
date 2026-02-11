@@ -10,7 +10,12 @@ const server = createServer((_, res) => {
   res.end("Hello, World!");
 });
 
-const io = new Server(server);
+const io = new Server(server, {
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST"],
+  },
+});
 
 const ai = new GoogleGenAI({
   apiKey: process.env.API_KEY || "",
@@ -35,7 +40,7 @@ io.on('connection', (socket) => {
       const response = await ai.models.generateContent({
         model: "gemini-3-flash-preview",
         contents: [
-          { text: "Translate audio to Uzbek language and return translated text." },
+          { text: "Translate audio to Uzbek language and return only translated text." },
           {
             inlineData: {
               data: Buffer.concat(recordedChunks).toString("base64"),
